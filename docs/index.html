@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Vault Wrapped · 你的笔记年报</title>
+<meta name="description" content="Turn your Obsidian vault or Markdown folder into an interactive year in review. Runs locally in your browser. 你的私人笔记年报，浏览器本地生成。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23be9aff' d='M2 4L15 11V29L2 22ZM17 11L30 4V22L17 29Z'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--soft:#a4a4ad;--text:#f5f4fa;--p:#c4adff;--ink:#050506;--line:#28282c;--mono:Consolas,ui-monospace,SFMono-Regular,monospace;--top:78px;--g:clamp(24px,5vw,96px)}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.68 "Inter","Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,a{font:inherit;color:inherit}
+button,input,select{background:none;border:none;padding:0;min-width:0}
+button,a,summary,select{cursor:pointer;touch-action:manipulation}
+a{text-decoration:none;color:var(--p)}
+button,a{transition:background-color .18s,color .18s,transform .18s}
+a:hover,button.link:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+button:active{transform:scale(.98)}:focus-visible{outline:2px solid var(--p);outline-offset:4px}
+button:disabled{opacity:.55;cursor:wait}button:hover{color:white}
+button svg,a svg{flex-shrink:0}
+[hidden]{display:none!important}
+h1,h2,p,h3,figure{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.04em;text-wrap:balance}
+header,footer,.flex,.bar,.brand,.actions,.line,.btn,.row,.center,.pin{display:flex;align-items:center;gap:12px}
+header,footer,.bar,.line,.row{justify-content:space-between}
+main,.wrap{margin:auto;width:min(calc(100% - 2*var(--g)),1410px)}
+header{height:var(--top);z-index:20}
+.brand{font-weight:720;font-size:21px;letter-spacing:-1px;line-height:1.1}
+.brand svg{width:32px;height:32px}
+.small,small,summary,.hint,.bar,footer,.pin{font-size:13px;color:var(--soft);line-height:1.6}
+a.small:hover{color:white}
+.dim{color:var(--soft)}.accent{color:var(--p)}
+.actions,.flex{flex-wrap:wrap}.actions{gap:20px}
+.btn{display:inline-flex;justify-content:center;font-size:14px;background:#1c1c21;padding:10px 16px;border-radius:10px;color:#f5f4fa;font-weight:550;line-height:1.45;min-height:42px}
+.btn:hover{background:#2d2d34}.primary{background:var(--p);color:#161023;font-weight:650}.primary:hover{background:#d6c8ff;color:#090511}
+.ghost{background:transparent;border:1px solid #36363d}.link{color:var(--p);font-size:14px}
+.start{display:flex;flex-direction:column;min-height:100svh}
+.start header{border-bottom:1px solid var(--line)}
+.intro{flex:1;display:grid;grid-template-columns:46% 54%;align-items:center;padding:36px 0 40px}
+.eyebrow{font:13px/1.5 var(--mono);letter-spacing:.08em;color:var(--p);display:flex;gap:10px;align-items:center}
+.eyebrow:before{content:'';background:currentColor;width:7px;height:7px}
+.intro h1{margin:22px 0 23px;font-size:clamp(50px,5.15vw,88px);line-height:1.12;letter-spacing:-.059em;font-weight:680}
+:lang(zh-CN) .intro h1{line-height:1.22;font-weight:700;font-size:clamp(44px,4.6vw,76px);letter-spacing:-.05em}
+.lead{color:#bbbac4;max-width:445px;font-size:18px;line-height:1.75;text-wrap:pretty}
+.cta{gap:12px;margin:32px 0 15px}
+.cta .btn{font-size:16px;padding:15px 23px;min-height:52px}
+.secure{display:flex;align-items:center;gap:8px;font-size:13px;color:#b3b2bd}
+.hero{display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;min-width:0}
+.hero canvas{width:min(100%,69vh);aspect-ratio:1;display:block}
+.hero .hint{font-family:var(--mono);letter-spacing:.045em}
+footer{border-top:1px solid var(--line);padding:20px 0 28px;gap:25px}
+footer button{white-space:nowrap}
+.dropping:before{content:attr(data-drop);background:#090812ef;display:grid;place-content:center;position:fixed;inset:16px;z-index:99;color:#e6daff;font-size:30px;border:2px dashed var(--p);pointer-events:none}
+details{margin-top:20px}summary{width:fit-content;padding:4px 0}details p,.notice{font-size:13px;color:#bfbec9;max-width:510px;line-height:1.75;margin:9px 0}
+details label{display:block;margin-top:12px;font-size:14px}input[type=checkbox]{accent-color:var(--p)}
+.notice{color:#ffbf89}progress{display:block;width:100%;accent-color:var(--p)}
+input[type=text],input[type=search],select{font-size:14px;background:#1a1a1e;padding:9px 12px;border-radius:8px;line-height:1.6;max-width:100%;color:#fff}
+input[type=text],input[type=search]{width:100%}
+.report header{position:sticky;top:0;background:var(--ink);border-bottom:1px solid var(--line)}
+.report header:after{content:'';position:absolute;background:var(--p);width:var(--done,0%);height:2px;bottom:-1px;left:0;transition:width .25s}
+.report .actions{gap:13px}
+#toc{position:absolute;right:0;top:95%;padding:10px;background:#16161a;border:1px solid #303036;border-radius:14px;max-height:70svh;overflow:auto;width:min(360px,100%);box-shadow:0 20px 40px #000c}
+#toc button{display:flex;text-align:left;width:100%;gap:12px;align-items:center;font-size:14px;border-radius:8px;padding:10px}
+#toc button:hover,#toc .here,.entry:hover{background:#292930}
+.layout{display:grid;grid-template-columns:39% 56%;justify-content:space-between;align-items:start}
+.story{min-width:0}
+.step{min-height:calc(100svh - var(--top));scroll-margin-top:var(--top);display:flex;flex-direction:column;justify-content:center;padding:60px 0 70px;overflow-wrap:anywhere}
+.step h2{font-size:clamp(28px,2.72vw,46px);line-height:1.3;margin:17px 0 0}
+.step p{font-size:17px;line-height:1.78;color:#bcbcc6;margin-top:19px}
+.step strong{color:var(--text);font-weight:620}
+.step h3{margin:30px 0 11px;font-size:18px}
+.step .hint{margin:10px 0 14px}
+.step .flex{gap:9px}.step .btn{font-size:14px}
+.step .next{font-size:15px;margin-top:28px;align-self:flex-start;padding:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:20px;margin:24px 0 10px;gap:10px}
+.stats b{font:600 clamp(21px,2.1vw,33px)/1.3 var(--mono);letter-spacing:-.06em;display:block}
+.stats small{display:block;margin-top:4px}
+.list{margin-top:22px}
+.row,.entry{width:100%;text-align:left;min-height:42px;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--line);color:#dcdce3}
+.row span:before{content:'';display:inline-block;width:8px;height:8px;background:var(--c);margin-right:10px}
+.row b,.entry small,.num{font:14px var(--mono);white-space:nowrap}
+.row b{color:var(--c)}.row:hover{background:#121216}
+.clip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.result{margin-top:18px;padding:12px;border-radius:10px;border:1px solid #36363d;animation:appear .2s ease-out}
+.result .line{font-size:13px;color:#cbcbd2;margin:5px}
+.result h3{margin-top:10px}
+.entry{border:none;display:flex;gap:10px;align-items:center;justify-content:space-between;border-radius:5px;padding:8px}
+@keyframes appear{from{opacity:.5;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#stage{position:sticky;top:var(--top);height:calc(100svh - var(--top));min-width:0;display:grid;grid-template-rows:65px minmax(0,1fr) 80px;grid-template-columns:minmax(0,1fr);z-index:5;background:var(--ink)}
+.bar{color:white;font-size:16px;gap:8px}
+.bar b{min-width:0}
+.tabs{display:flex;white-space:nowrap;background:#19191d;border-radius:99px;padding:3px}
+.tabs button{font-size:13px;padding:6px 14px;line-height:1.3;border-radius:99px;color:#b2b2bf}
+.tabs button.on{background:#404047;color:white}
+#plot{position:relative;align-self:center;justify-self:center;container-type:size}
+#plot canvas,#plot img,#marks{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#marks{pointer-events:none}
+.mark{display:block;position:absolute;transform:translateY(-50%);font:500 clamp(10px,2.45cqw,17px)/1.2 var(--mono);white-space:nowrap}
+.mark button{pointer-events:auto;font:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:inherit}
+.mark button:hover{text-decoration:underline}.mark.center{transform:translate(-50%,-50%);text-align:center}
+.mark.right{transform:translate(-100%,-50%);text-align:right}.mark.fine{font-size:clamp(8px,2.15cqw,14px)}
+.mark.big{font-size:7.6cqw;font-weight:650;letter-spacing:-.065em}
+.read{align-self:center;min-width:0;text-align:center}.pin{justify-content:center;min-width:0;padding:3px 0}
+.pin b{color:#fff}.pin button{font-size:16px;color:white}
+.btn:disabled{cursor:wait}
+#poster{pointer-events:auto}
+#chapter{font:14px var(--mono);color:var(--p)}
+@media(max-width:1040px){:root{--g:3vw}.intro{grid-template-columns:50% 50%}.layout{grid-template-columns:43% 53%}.tabs button{padding:6px 9px}.bar{font-size:14px}.cta .btn{font-size:14px;padding:12px 16px}}
+@media(max-width:780px){
+ :root{--top:59px;--g:5vw;--view:clamp(245px,48svh,560px)}
+ .brand{font-size:17px;gap:7px;letter-spacing:-.65px}.brand svg{width:25px;height:25px}
+ .start .actions,.report .actions{gap:12px}
+ .intro{display:flex;flex-direction:column-reverse;padding:15px 0 26px;gap:17px;justify-content:center}
+ .hero canvas{width:min(81vw,35svh)}.hero .hint{display:none}
+ .copy{width:100%}.intro h1,:lang(zh-CN) .intro h1{font-size:clamp(37px,9vw,56px);margin:10px 0 14px;line-height:1.15}
+ .lead{font-size:16px;max-width:100%}.cta{margin:22px 0 12px;gap:10px}.cta .btn{padding:12px;font-size:15px;min-height:48px;flex:1}
+ .secure{font-size:12px}.start footer{font-size:12px;gap:10px;flex-wrap:wrap}.eyebrow{font-size:12px}
+ .layout{display:flex;flex-direction:column-reverse}.story{width:100%}
+ #stage{position:fixed;left:var(--g);right:var(--g);height:var(--view);grid-template-rows:42px minmax(0,1fr) 34px;box-shadow:0 7px 13px var(--ink)}
+ .report header{position:sticky}.story{padding-top:var(--view)}
+ .step{min-height:calc(100svh - var(--view) - var(--top) + 70px);padding:26px 0 80px;scroll-margin-top:calc(var(--view) + var(--top));justify-content:flex-start}
+ .step h2{font-size:27px;margin-top:11px}.step p{font-size:16px;margin-top:14px}
+ .bar{font-size:14px}.tabs button{font-size:12px;padding:5px 8px}.stats{margin-top:20px}
+ .report .brand span,.wide{display:none}.report select{padding:5px 7px}
+ .pin,.read .hint{font-size:11px}.pin{gap:7px}.pin .wide{display:none}.pin:not([hidden])+.hint{display:none}
+ .mark{font-size:3.15cqw}.mark.fine{font-size:2.7cqw}
+ input[type=text],input[type=search],select{font-size:16px}
+}
+@media(max-width:380px){.start .actions{gap:8px}.cta .btn{font-size:13px}.start .brand{font-size:15px}.tabs button{font-size:11px}.actions .btn{padding:6px 9px;min-height:34px}}
+@media(max-height:520px) and (orientation:landscape){:root{--top:45px;--view:39svh}.report .step{padding-top:12px}#stage{grid-template-rows:32px minmax(0,1fr) 24px}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+@media(max-width:780px){
+ .report header{gap:4px}
+ .report .actions{gap:11px;flex-wrap:nowrap;justify-content:flex-end;flex:1}
+ .report .actions select{font-size:14px;width:73px}
+ .report .actions .btn{padding:6px 10px;min-height:33px;border-radius:7px}
+ #chapter{font-size:13px;white-space:nowrap}
+ .report #lang{font-size:12px}
+}
+@media(max-width:430px){
+ .report #restart{display:none}
+ .report .brand{flex-shrink:0}
+ .report .actions{gap:8px}
+ .report #lang{font-size:12px}
+ .report .actions .btn{font-size:13px;padding:6px 9px}
+}
+@media(max-width:360px){
+ .report .actions{gap:6px}
+ .report .actions select{width:62px;padding:5px 2px}
+ #chapter{font-size:12px;letter-spacing:-.4px}
+}</style></head>
+<body>
+<div id="app"></div>
+<noscript>Please enable JavaScript in this browser. 请在浏览器启用 JavaScript。</noscript>
+<script id="snapshot" type="application/json">null</script>
+<script>// Shared browser and Node analysis. Keep note bodies out of the returned data model.
+const Core = (() => {
+  const norm = s => s.normalize('NFC').toLowerCase()
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+  function date(value) {
+    const m=String(value||'').match(/(?:^|\D)((?:19|20)\d\d)[-/.年]?(\d{1,2})[-/.月]?(\d{1,2})(?!\d)/)
+    if(!m)return ''
+    const d=[m[1],m[2].padStart(2,'0'),m[3].padStart(2,'0')].join('-')
+    return Number.isFinite(Date.parse(d))&&new Date(d).toISOString().startsWith(d)?d:''
+  }
+  function blocked(path,ignore=[]){
+    return path.split('/').some(x=>!x||x.startsWith('.')||/^(archive|archives|trash|templates?|node_modules|vendor|system|归档|模板|回收站)$/i.test(x)||ignore.includes(norm(x)))||
+      /(?:passwords?|credentials?|secrets?|private[-_ ]?keys?|密码|密钥|恢复码|私钥)\.md$/i.test(path)
+  }
+  function header(s){
+    if(!/^\uFEFF?---[ \t]*\r?\n/.test(s))return {text:'',offset:0}
+    const m=s.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m)
+    if(!m)return null
+    // Fail closed even on indented, quoted, non-boolean and inline privacy fields.
+    if(/(?:^|[,{ \t])["']?(?:sensitive|scope)["']?\s*:/im.test(m[1]))return null
+    return {text:m[1],offset:m[0].length}
+  }
+  function field(text,keys){
+    const m=text.match(new RegExp(`^["']?(?:${keys})["']?[ \\t]*:[ \\t]*([^\\n\\r]*)`,'im'))
+    return m?m[1].trim().replace(/^["']|["']$/g,''):''
+  }
+  function analyze(p,s,stamp,metaOnly=false){
+    const h=header(s)
+    if(!h)return null
+    const base=p.split('/').pop().replace(/\.md$/i,''),folder=p.includes('/')?p.split('/')[0]:''
+    const named=date(base),explicit=date(field(h.text,'created|created_at|created-at|date-created|created date|创建时间|创建日期|创建'))||date(field(h.text,'date|日期'))
+    const d=explicit||named||iso(new Date(stamp))
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null
+    const src=explicit?'front':named?'name':'mtime'
+    const t=h.text.match(/^["']?tags?["']?[ \t]*:[ \t]*([^\n\r]*(?:\r?\n[ \t]*-[ \t]+[^\n\r]*)*)/im)?.[1]||''
+    const tags=new Set(t.split(/[\s,'"\[\]，]+/).map(x=>norm(x.replace(/^#/,''))).filter(x=>x&&x!=='-'&&x.length<=64))
+    const body=metaOnly?'':s.slice(h.offset).replace(/^(?:\x60\x60\x60|~~~)[\s\S]*?^(?:\x60\x60\x60|~~~)[^\n]*|<!--[\s\S]*?-->|\x60[^\x60\n]*\x60/gm,' ')
+    for(const m of body.matchAll(/(?:^|\s)#([\p{L}][\p{L}\p{N}_/-]{0,63})/gu))tags.add(norm(m[1]))
+    const refs=new Set()
+    for(const m of body.matchAll(/\[\[([^\]#|\n^]+)(?:[^\]\n]*)\]\]|\]\(\s*(<[^>\n]+>|[^\s)]+)\s*\)/g)){
+      let link=(m[1]||m[2]).replace(/^<|>$/g,'').split('#')[0].trim()
+      if(!link||/^(?:[a-z]+:|\/\/)/i.test(link))continue
+      try{link=decodeURIComponent(link)}catch{}
+      if(!/\.[A-Za-z0-9]{1,6}$/.test(link)||/\.md$/i.test(link))refs.add(link.replace(/\.md$/i,''))
+    }
+    const prose=body.replace(/https?:\/\/[^\s)]+/g,'').replace(/\]\([^)]+\)/g,']')
+    const units=(prose.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{N}]+(?:['’\-][\p{L}]+)*|[\p{L}]/gu)||[]).length
+    let host=''
+    try{host=new URL(field(h.text,'source|url')).hostname.replace(/^www\./,'')}catch{}
+    const daily=/^(?:19|20)\d\d[-/.年]?\d{1,2}[-/.月]?\d{1,2}日?$/.test(base)&&!!named
+    const type=field(h.text,'type|category')
+    const kind=daily?'day':/^(?:vocabulary|vocab|words?|词卡|单词|flashcards?)$/i.test(type)||/(^|\/)(?:vocab|vocabulary|words|flashcards|词卡|单词|生词)(\/|$)/i.test(p)?'word':host||/(^|\/)(clippings?|剪藏|bookmarks?)(\/|$)/i.test(p)?'clip':'note'
+    return {p,base,folder,d,src,kind,host,units,tags:[...tags],refs:[...refs],out:[],tasks:(body.match(/^\s*[-+*]\s+\[[ xX]\]/gm)||[]).length,done:(body.match(/^\s*[-+*]\s+\[[xX]\]/gm)||[]).length}
+  }
+  function resolve(notes){
+    const index=new Map(),names=new Map()
+    const add=(map,key,i)=>map.set(key,map.has(key)?-1:i)
+    notes.forEach((a,i)=>{a.id=i;add(index,norm(a.p.slice(0,-3)),i);add(names,norm(a.base),i)})
+    for(const a of notes){
+      const out=new Set()
+      for(let link of a.refs){
+        link=norm(link.replaceAll('\\','/'))
+        const rel=a.p.split('/').slice(0,-1)
+        for(const part of link.split('/')){if(part==='..')rel.pop();else if(part!=='.')rel.push(part)}
+        const id=(link.startsWith('/')?index.get(link.slice(1)):index.get(norm(rel.join('/')))??index.get(link))??names.get(link)
+        if(id>=0&&id!==a.id)out.add(id)
+      }
+      a.out=[...out];delete a.refs
+    }
+    return notes
+  }
+  async function read(entries,options,progress){
+    const data={notes:[],skip:0,errors:0,large:0,ignored:0,assets:{},metaOnly:options.metaOnly}
+    const todo=[]
+    for(const {p,f} of entries){
+      if(blocked(p,options.ignore)){data.ignored++;continue}
+      if(!/\.md$/i.test(p)){
+        const ext=p.split('.').pop().toLowerCase()
+        const type=/^(jpg|jpeg|gif|png|webp|svg|avif|bmp)$/.test(ext)?'images':/^(mp3|wav|m4a|flac|ogg)$/.test(ext)?'audio':/^(mp4|mkv|mov|webm)$/.test(ext)?'video':/^(pdf|canvas|base|html)$/.test(ext)?ext:''
+        if(type){const t=data.assets[type]??={n:0,size:0};t.n++;t.size+=f.size}
+        continue
+      }
+      todo.push({p,f})
+    }
+    let next=0,n=0
+    async function worker(){
+      while(next<todo.length){
+        if(options.cancelled())throw Error('cancelled')
+        const {p,f}=todo[next++]
+        try{
+          // Inspect a bounded header first. Never request the remainder of a restricted file.
+          let size=Math.min(8192,f.size),first=await f.slice(0,size).text()
+          while(!header(first)&&size<Math.min(f.size,131072)&&!/(sensitive|scope)["']?\s*:/i.test(first)){
+            size=Math.min(size*2,f.size);first=await f.slice(0,size).text()
+          }
+          if(!header(first)){data.skip++;continue}
+          const large=f.size>8*1024*1024
+          if(large)data.large++
+          const content=size===f.size||large||options.metaOnly?first:await f.text()
+          const item=analyze(p,content,f.lastModified,options.metaOnly||large)
+          if(item){
+            const dirs=p.split('/').slice(0,-1).map(norm)
+            const override=options.mapping?.find(rule=>dirs.includes(rule.folder))
+            if(override)item.kind=override.kind
+            data.notes.push(item)
+          }else data.skip++
+        }catch{data.errors++}
+        finally{if(++n%50===0||n===todo.length)progress(n,todo.length)}
+      }
+    }
+    await Promise.all(Array.from({length:6},worker))
+    data.notes.sort((a,b)=>a.d.localeCompare(b.d)||a.p.localeCompare(b.p))
+    resolve(data.notes)
+    return data
+  }
+  function streak(rows){
+    const days=[...new Set(rows.map(a=>a.d))].sort()
+    let len=0,last=0,max=0,start='',end=''
+    for(const d of days){
+      const time=Date.parse(d);len=time-last===86400000?len+1:1;last=time
+      if(len>max){max=len;end=d;start=new Date(time-(len-1)*86400000).toISOString().slice(0,10)}
+    }
+    return {days:days.length,max,start,end}
+  }
+  return {analyze,resolve,streak,read,date,iso,blocked,header}
+})()
+
+// All artwork is rasterized locally. Point identity survives changes in chart type.
+const colors=['#36dceb','#ff8951','#b3e945','#539cff','#ef8af1','#ffd047','#42deb1','#ff647d','#b49aff','#87bed9','#c2c4d3','#efb472']
+const rnd=(i,k=0)=>{const a=Math.sin((i+4)*71.73+k*39.811)*18126.7;return a-Math.floor(a)}
+const clamp=x=>Math.max(0,Math.min(1,x))
+function smooth(x){x=clamp(x);return x*x*(3-2*x)}
+const tau=Math.PI*2
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function surface(n,h=n){
+  const c=document.createElement('canvas');c.width=n;c.height=h;return c
+}
+function shapeMask(year){
+  const ctx=surface(800).getContext('2d',{willReadFrequently:true})
+  ctx.fillStyle='#fff'
+  if(year){
+    ctx.font='900 450px Arial,sans-serif'
+    for(const [i,t] of [...year].entries()){
+      const m=ctx.measureText(t)
+      ctx.save();ctx.translate(28+i%2*382,380+Math.floor(i/2)*362)
+      ctx.scale(353/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight),325/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent))
+      ctx.fillText(t,m.actualBoundingBoxLeft,-m.actualBoundingBoxDescent);ctx.restore()
+    }
+  }else{
+    for(const side of [1,-1]){
+      ctx.save();ctx.translate(400,0);ctx.scale(side,1)
+      for(const path of [
+        'M12 313 Q98 130 227 84 L227 438 Q92 494 12 669Z',
+        'M244 167 L325 133 L325 494 Q172 522 48 664 Q132 509 244 453Z',
+        'M343 225 L391 214 L391 581 Q251 588 55 686 Q171 551 343 510Z'
+      ])ctx.fill(new Path2D(path))
+      ctx.restore()
+    }
+    ctx.fill(new Path2D('M400 43 Q410 143 485 157 Q410 170 400 248 Q390 170 315 157 Q390 144 400 43Z'))
+  }
+  return ctx.getImageData(0,0,800,800).data
+}
+function shape(year,count){
+  const data=shapeMask(year)
+  let grid=[],step
+  for(let cols=Math.max(18,Math.floor(Math.sqrt(count*1.7)));cols<340;cols+=2){
+    step=800/cols;grid=[]
+    for(let j=0;j<cols;j++)for(let i=0;i<cols;i++){
+      const x=(i+.5)*step,y=(j+.5)*step
+      if(data[4*(Math.floor(y)*800+Math.floor(x))+3]>100)grid.push([x,y])
+    }
+    if(grid.length>=count)break
+  }
+  return Array.from({length:count},(_,i)=>{
+    const [x,y]=grid[Math.floor(i*grid.length/count)]
+    return {x,y,w:step*.72}
+  })
+}
+function cover(rows,year,promo=false){
+  const n=promo?2720:Math.min(8800,Math.max(860,rows.length)),a=shape('',n),b=shape(year,n)
+  const items=sample(rows,n).slice().sort((x,y)=>rnd(x.id)-rnd(y.id))
+  const used=new Map(items.map((row,i)=>[Math.floor(i*n/items.length),row]))
+  return a.map((p,i)=>{
+    const item=used.get(i)
+    const tone=p.y<248&&Math.abs(p.x-400)<82?'#ece1ff':colors[Math.floor(rnd(i)*9)]
+    const col=promo?tone:item?colors[(item.id*7+3)%9]:'#333138'
+    return {...p,end:b[i],item,col,r:Math.pow(rnd(i,4),.65)*360,angle:rnd(i,2)*tau,lag:rnd(i,3)*.15}
+  })
+}
+function sample(rows,max=8800){
+  if(rows.length<=max)return rows
+  const subset=Array.from({length:max},(_,i)=>rows[Math.floor(i*rows.length/max)])
+  if(pinned&&rows.includes(pinned)&&!subset.includes(pinned))subset[0]=pinned
+  return subset
+}
+function scatter(points,time){
+  return points.map(p=>{
+    const v=clamp((time-p.lag)/.85),l=smooth(v/.52),r=smooth((v-.48)/.52)
+    const x=400+Math.cos(p.angle+v*2)*p.r,y=400+Math.sin(p.angle+v*2)*p.r
+    return {...p,x:(p.x+(x-p.x)*l)*(1-r)+p.end.x*r,y:(p.y+(y-p.y)*l)*(1-r)+p.end.y*r,w:(p.w*(1-r)+p.end.w*r)*(1-l*(1-r)*.42)}
+  })
+}
+function pixels(c,points,mark=false){
+  const focus=[]
+  for(const p of points){
+    c.fillStyle=p.col;c.fillRect(p.x-p.w/2,p.y-p.w/2,p.w,p.w)
+    if(mark&&(p===hover||(pinned&&(p.item===pinned||p.rows?.includes(pinned)))))focus.push(p)
+  }
+  for(const p of focus){
+    const w=Math.max(p.w,12)
+    c.fillStyle='#050506';c.fillRect(p.x-w/2-4,p.y-w/2-4,w+8,w+8)
+    c.fillStyle='#fff';c.fillRect(p.x-w/2,p.y-w/2,w,w)
+    c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(p.x-w/2-6,p.y-w/2-6,w+12,w+12)
+  }
+}
+let frame=0,points=[],hover=null,busy=false
+function stop(){cancelAnimationFrame(frame);busy=false;hover=null}
+function paint(ps,mark=true){
+  const cv=$('#art');if(!cv)return
+  const c=cv.getContext('2d'),s=cv.width/800
+  c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,800,800);pixels(c,ps,mark)
+}
+function motion(fn,ms,finish){
+  const start=performance.now()
+  busy=true
+  function tick(t){
+    const f=clamp((t-start)/ms)
+    paint(fn(f))
+    if(f<1)frame=requestAnimationFrame(tick)
+    else{busy=false;finish?.()}
+  }
+  frame=requestAnimationFrame(tick)
+}
+function openArt(promo=false,replay=false){
+  stop()
+  const ps=cover(promo?[]:rows,promo?String(new Date().getFullYear()):year,promo)
+  points=ps;paint(ps)
+  if(reduced.matches&&!replay)return
+  motion(f=>f<.28?ps:scatter(ps,(f-.28)/.72),promo?5600:3950,()=>{
+    points=scatter(ps,1);paint(points)
+  })
+}
+function label(x,y,text,col='#ddd',align='',cls='',index=-1,width=0){
+  const el=document.createElement('div')
+  el.className='mark '+align+' '+cls
+  el.style.cssText=`left:${x/8}%;top:${y/8}%;color:${col};${width?'width:'+width/8+'%':''}`
+  if(index>=0){
+    const b=document.createElement('button');b.dataset.group=index;b.textContent=text;b.title=text
+    el.append(b)
+  }else el.textContent=text
+  $('#marks').append(el)
+}
+function chartGroups(groups,kind){
+  const dots=[],n=sum(groups,g=>g.rows.length)
+  const visible=groups.map(g=>sample(g.rows,Math.max(1,Math.round(g.rows.length/Math.max(1,n)*8800))))
+  const count=sum(visible,a=>a.length)
+  const put=(i,j,x,y,w)=>dots.push({x,y,w,col:groups[i].col,item:visible[i][j],label:groups[i].name})
+  if(kind==='bars'){
+    const band=Math.min(112,748/groups.length),max=Math.max(...visible.map(v=>v.length))
+    const num=Math.max(1,Math.round(Math.sqrt(max*band*.49/742))),step=Math.min(742/Math.ceil(max/num),band*.46/num,35)
+    groups.forEach((g,i)=>{
+      const y=(800-groups.length*band)/2+band*i
+      label(24,y+band*.17,g.name,'#eeeeef','','',i,440)
+      label(778,y+band*.17,fmt(g.rows.length)+'   '+pct(g.rows.length,n),g.col,'right','',i)
+      visible[i].forEach((a,j)=>put(i,j,25+(Math.floor(j/num)+.5)*step,y+band*.43+(j%num+.5)*step,step*.75))
+    })
+  }else if(kind==='months'){
+    const max=Math.max(...visible.map(v=>v.length)),num=Math.max(1,Math.round(Math.sqrt(max*49/594))),step=Math.min(49/num,594/Math.ceil(max/num),30)
+    groups.forEach((g,i)=>{
+      const x=54+i*63
+      label(x,734,g.name,g.col,'center','fine',i)
+      label(x,672-Math.ceil(visible[i].length/num)*step,short(g.rows.length),'#ddd','center','fine',i)
+      visible[i].forEach((a,j)=>put(i,j,x+(j%num-(num-1)/2)*step,699-(Math.floor(j/num)+.5)*step,step*.76))
+    })
+  }else if(kind==='ring'){
+    const outer=302,inner=153,slots=[]
+    const levels=Math.max(1,Math.round((outer-inner)/Math.sqrt(Math.PI*(outer*outer-inner*inner)/count)))
+    const step=(outer-inner)/levels
+    let used=0
+    for(let i=0;i<levels;i++){
+      const r=inner+(i+.5)*step
+      const num=Math.round(count*((inner+(i+1)*step)**2-inner**2)/(outer**2-inner**2))-used
+      used+=num
+      for(let j=0;j<num;j++)slots.push({angle:tau*(j+.5)/num,r})
+    }
+    slots.sort((a,b)=>a.angle-b.angle)
+    let k=0
+    visible.forEach((v,i)=>v.forEach((a,j)=>{
+      const {angle,r}=slots[k++],ang=angle*(1-.022*groups.length/tau)+.022*(i+.5)
+      put(i,j,400+r*Math.sin(ang),359-r*Math.cos(ang),Math.min(step*.69,100))
+    }))
+    const top=[...groups].sort((a,b)=>b.rows.length-a.rows.length)[0]
+    label(400,343,pct(top.rows.length,n),top.col,'center','big')
+    label(400,404,fmt(top.rows.length),'#eee','center')
+    label(400,719,cut(top.name,26)+'  ·  '+fmt(top.rows.length),top.col,'center','',groups.indexOf(top))
+  }else{
+    let k=0
+    const side=Math.ceil(Math.sqrt(count)),step=Math.min(650/side,128)
+    visible.forEach((v,i)=>v.forEach((a,j)=>{
+      const r=330*Math.sqrt((k+.5)/count),angle=k*2.399963
+      if(kind==='grid')put(i,j,400+(k%side-(side-1)/2)*step,392+(Math.floor(k/side)-(Math.ceil(count/side)-1)/2)*step,step*.75)
+      else put(i,j,400+r*Math.cos(angle),393+r*Math.sin(angle),step*.62)
+      k++
+    }))
+    label(400,770,fmt(n)+'  /  '+groups.length+' '+L('组','groups'),'#aaa','center')
+  }
+  return dots
+}
+function calendar(g){
+  const dots=[],byDay=groupMap(g.flatMap(b=>b.rows),a=>a.d)
+  for(let i=0;i<12;i++){
+    const x=28+(i%3)*258,y=30+Math.floor(i/3)*186
+    label(x,y,monthName(i+1),'#fff','','',i)
+    label(x+213,y,fmt(g[i].rows.length),'#bfbfc7','right','fine',i)
+    const days=new Date(+year,i+1,0).getDate(),offset=(new Date(+year,i,1).getDay()+6)%7
+    for(let j=1;j<=days;j++){
+      const k=offset+j-1,name=year+'-'+pad(i+1)+'-'+pad(j),rs=byDay.get(name)||[],n=rs.length
+      dots.push({x:x+12+k%7*32,y:y+34+Math.floor(k/7)*23,w:18,col:!n?'#202024':n===1?'#208491':n<4?'#32cddd':n<9?'#b0ec59':'#ffce54',rows:rs,item:rs[0],label:name})
+    }
+  }
+  label(400,780,L('周一 → 周日   ·   0 / 1 / 2–3 / 4–8 / 9+','Mon → Sun   ·   0 / 1 / 2–3 / 4–8 / 9+'),'#aaa','center','fine')
+  return dots
+}
+function renderPlot(instant=false){
+  stop()
+  const s=chapters[active],v=s.mode||s.modes[0],plot=$('#plot'),stage=$('#stage')
+  const height=parseFloat(getComputedStyle(stage).gridTemplateRows.split(' ')[1])
+  const size=Math.floor(Math.min(stage.clientWidth,height))
+  plot.style.width=plot.style.height=size+'px'
+  $('#marks').replaceChildren()
+  $('#chartName').textContent=s.label
+  $('#tabs').innerHTML=v==='cover'?`<button class="small" id="replay">↻ ${L('重播','Replay')}</button>`:s.modes.length<2?'':`<div class="tabs">${s.modes.map(k=>`<button data-mode="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${modeLabel(k)}</button>`).join('')}</div>`
+  const cv=$('#art')
+  cv.hidden=v==='poster';cv.width=cv.height=Math.max(1,Math.round(size*Math.max(1.5,Math.min(devicePixelRatio,3))))
+  if(v==='poster'){
+    points=[];$('#marks').innerHTML=`<img alt="Vault Wrapped ${year}" src="${poster().toDataURL()}">`
+  }else if(v==='cover')openArt()
+  else{
+    const prev=points
+    points=v==='calendar'?calendar(s.groups):chartGroups(s.groups,v)
+    if(instant||reduced.matches||!prev.length)paint(points)
+    else{
+      const from=new Map(prev.filter(p=>p.item).map(p=>[p.item.id,p]))
+      const origin=points.map((p,i)=>from.get(p.item?.id)||prev[i%prev.length])
+      motion(f=>points.map((p,i)=>{
+        const a=origin[i],t=smooth((f-rnd(i)*.1)/.9)
+        return {...p,x:a.x+(p.x-a.x)*t,y:a.y+(p.y-a.y)*t,w:a.w+(p.w-a.w)*t}
+      }),475)
+    }
+  }
+  readout()
+}
+
+// Build chapters from evidence available in a given folder and year.
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s))
+const fmt=n=>n.toLocaleString('en-US'),pad=n=>String(n).padStart(2,'0')
+const sum=(a,fn)=>a.reduce((s,x)=>s+fn(x),0)
+const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—'
+const short=n=>n>=10000?(n/1000).toFixed(1)+'k':fmt(n)
+const cut=(t,n)=>t.length<=n?t:t.slice(0,n-1)+'…'
+const esc=x=>String(x).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]))
+const L=(zh,en)=>lang==='zh'?zh:en
+const monthName=i=>L(i+'月','Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i-1])
+const modeLabel=k=>({bars:L('条形','Bars'),grid:L('方阵','Grid'),ring:L('圆环','Ring'),cloud:L('星云','Cloud'),months:L('月度','Months'),calendar:L('日历','Calendar')})[k]
+const btn=(id,t,cls='')=>`<button class="btn ${cls}" id="${id}">${t}</button>`
+const fact=(...items)=>`<div class="stats">${items.map(([v,t],i)=>`<div><b style="color:${colors[[0,2,5][i]]}">${v}</b><small>${t}</small></div>`).join('')}</div>`
+function groupMap(a,fn){
+  const map=new Map()
+  for(const item of a){const name=fn(item);if(!map.has(name))map.set(name,[]);map.get(name).push(item)}
+  return map
+}
+const group=(name,rows,i)=>({name,rows,col:colors[i%colors.length]})
+function rank(map,limit=8,rest=true){
+  const a=Array.from(map).sort((a,b)=>b[1].length-a[1].length)
+  if(rest&&a.length>limit)a.push([L('其他','Other'),a.splice(limit-1).flatMap(x=>x[1])])
+  return a.slice(0,limit).map(([name,rs],i)=>group(name,rs,i))
+}
+const counts=(g,den=sum(g,x=>x.rows.length))=>`<div class="list">${g.map((b,i)=>`<button data-group="${i}" class="row" style="--c:${b.col}"><span class="clip">${esc(b.name)}</span><b>${fmt(b.rows.length)} <small>${pct(b.rows.length,den)}</small></b></button>`).join('')}</div>`
+const entry=(a,detail=a.d.slice(5))=>`<button class="entry" data-id="${a.id}"><span class="clip">${esc(a.base)}</span><small>${esc(detail)} ↗</small></button>`
+const monthGroups=rs=>Array.from({length:12},(_,i)=>group(monthName(i+1),rs.filter(a=>+a.d.slice(5,7)===i+1),i))
+const topOf=g=>g.reduce((a,b)=>a.rows.length>=b.rows.length?a:b)
+const styleTypes=()=>({day:L('日记','Daily notes'),clip:L('剪藏与来源','Clips & sources'),word:L('词卡','Vocabulary'),note:L('其他笔记','Other notes')})
+function buildStory(){
+  const {notes}=vault
+  rows=notes.filter(a=>a.d.startsWith(year+'-')&&(!strict||a.src!=='mtime'))
+  const n=rows.length,ids=new Set(rows.map(a=>a.id)),all=vault.notes
+  incoming=new Map(all.map(a=>[a.id,[]]))
+  for(const a of all)for(const i of a.out)incoming.get(i)?.push(a)
+  const {days,max,start,end}=Core.streak(rows)
+  const daily=rows.filter(a=>a.kind==='day'),vocab=rows.filter(a=>a.kind==='word')
+  const links=sum(rows,a=>a.out.filter(i=>ids.has(i)).length)
+  const listMonths=monthGroups(rows),peak=topOf(listMonths),topDays=rank(groupMap(rows,a=>a.d),5,false)
+  const folders=rank(groupMap(rows,a=>a.folder||L('根目录','Root')))
+  const tags=new Map()
+  for(const a of rows)for(const t of a.tags){if(!tags.has(t))tags.set(t,[]);tags.get(t).push(a)}
+  const units=sum(rows,a=>a.units),byDate=rank(groupMap(rows,a=>({front:L('笔记属性','Properties'),name:L('文件名','File name'),mtime:L('修改时间','Modified time')})[a.src]))
+  const fallback=notes.filter(a=>a.d.startsWith(year+'-')&&a.src==='mtime').length
+  const num=fmt(n),dayCount=fmt(days),nLinks=fmt(links)
+  const chapterList=[]
+  const add=(label,title,html,groups,modes=['bars','ring','grid','cloud'])=>chapterList.push({label,title,html,groups,modes})
+  const intro=vault.demo?L('示例笔记库','Sample vault'):L('我的笔记年报','My year in notes')
+  const years=rank(groupMap(notes.filter(a=>!strict||a.src!=='mtime'),a=>a.d.slice(0,4)),10)
+  const highlight=first=>`<strong style="color:var(--p)">${first}</strong>`
+  add(intro,year+' · '+L('笔记里的这一年','Your year in notes'),
+    `<p>${L(`这一年，${highlight(num+' 篇笔记')}分布在 ${dayCount} 天里。第一篇的日期是 ${rows[0].d}。`,`${highlight(num+' notes')} across ${dayCount} days. The first one is dated ${rows[0].d}.`)}</p>`+
+    fact([short(days),L('有记录的天数','Days with notes')],[max,L('最长连续天数','Longest streak')],[short(links),L('年度链接','Internal links')])+
+    (fallback?`<div class="notice">${strict?L(`已排除 ${fallback} 篇仅有修改日期的笔记。`,`Excluded ${fallback} notes dated only by modification time.`):L(`${fallback} 篇依赖修改日期。同步或迁移可能改变年份。`,`${fallback} notes use file modification dates. Syncing can shift these dates.`)} ${fallback<n||strict?`<button class="link" id="strict">${strict?L('纳入','Include'):L('排除','Exclude')}</button>`:''}</div>`:'')+
+    (vault.errors?`<div class="notice">${L('读取失败','Read errors')} · ${vault.errors}</div>`:'')+
+    `<h3>■ &nbsp;${L('跟随一篇笔记','Follow a note')}</h3><div class="hint">${L('选一篇，跟着白点往下看。','Choose a note and follow its white square as you scroll.')}</div>
+    <div class="flex"><input id="search" style="flex:1" type="search" placeholder="${L('搜索标题、标签、日期','Title, tag or date')}">${btn('random',L('随机一篇','Surprise me'))}</div>`,[],['cover'])
+  if(years.length>1){
+    const prev=notes.filter(a=>a.d.startsWith(String(+year-1)+'-')&&(!strict||a.src!=='mtime')).length
+    add(L('历年对比','Across years'),L('把这一年放回时间里','The longer view'),`<p>${L(`库里有 ${fmt(notes.length)} 篇可用笔记。${prev?`${+year-1} 年留下 ${fmt(prev)} 篇，${year} 年留下 ${num} 篇。`:''}点年份可切换整份报告。`,`This folder holds ${fmt(notes.length)} eligible notes. ${prev?`${fmt(prev)} are dated ${+year-1}, compared with ${num} in ${year}. `:''}Choose a year to explore it.`)}</p>`+counts(years),years)
+    chapterList.at(-1).years=true
+  }
+  if(folders.length>1)add(L('目录分布','Folders'),L('笔记都放在哪儿？','Where notes live'),`<p>${L(`「${esc(folders[0].name)}」占全年笔记的 ${pct(folders[0].rows.length,n)}。点目录翻看其中的笔记。`,`“${esc(folders[0].name)}” accounts for ${pct(folders[0].rows.length,n)} of your year. Pick a folder to browse it.`)}</p>`+counts(folders),folders)
+  const types=rank(groupMap(rows,a=>styleTypes()[a.kind]))
+  if(types.length>1)add(L('笔记类型','Note types'),L('留下了哪些记录？','What you kept'),counts(types)+`<p class="hint">${L('按日期文件名、来源网址及常见目录名识别。','Estimated from dated filenames, source URLs and common folder names.')}</p>`,types,['ring','bars','grid'])
+  add(L('十二个月','Twelve months'),L(`${peak.name}的记录最多`,`${peak.name} led the year`),`<p>${L(`这个月有 ${peak.rows.length} 篇，占全年的 ${pct(peak.rows.length,n)}。记录最多的一天是 ${topDays[0].name}。`,`${peak.rows.length} notes, or ${pct(peak.rows.length,n)} of the year. Your busiest date was ${topDays[0].name}.`)}</p><div class="list">${topDays.slice(0,4).map(b=>`<button class="row" data-date="${b.name}">${b.name}<b>${fmt(b.rows.length)}</b></button>`).join('')}</div><div class="hint">${L('点月份查看当月的记录。批量导入也会形成高峰。','Select a month to see its notes. Bulk imports can create peaks.')}</div>`,listMonths,['months','grid','cloud'])
+  add(L('日历','Calendar'),L(`连续 ${max} 天都有记录`,`${max} days in a row`),`<p>${L(`最长的一段从 ${start} 到 ${end}。每个格子代表一天，点亮的格子可以打开当日清单。`,`The longest run was ${start} to ${end}. Select a lit square to see that day’s notes.`)}</p>`+fact([dayCount,L('天有记录','Days')],[listMonths.filter(g=>g.rows.length).length,L('个月有记录','Months')],[short(topDays[0].rows.length),L('单日最高','Peak day')]),listMonths,['calendar','months'])
+  const wd=Array.from({length:7},(_,i)=>group(L('星期'+'一二三四五六日'[i],'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[i]),rows.filter(a=>(new Date(a.d).getUTCDay()+6)%7===i),i))
+  add(L('一周节奏','Weekdays'),L('哪一天最常留下记录？','Which day stands out?'),`<p>${L(`${topOf(wd).name}留下的笔记最多。按篇数统计，同一天可以有多篇。`,`${topOf(wd).name} has the most notes. Each note counts once, even on the same day.`)}</p>`+counts(wd),wd,['bars','grid','cloud'])
+  if(daily.length){
+    const r=Core.streak(daily)
+    add(L('日记','Journal'),L(`${r.days} 天的日记`,`${r.days} journal days`),`<p>${L(`最长连续 ${r.max} 天，从 ${r.start} 到 ${r.end}。根据日期文件名和自定义日记目录识别。`,`The longest stretch ran for ${r.max} days, ${r.start} to ${r.end}. Identified by dated filenames or a custom journal folder.`)}</p><div class="list">${[...new Set([daily[0],daily.at(-1)])].map(a=>entry(a)).join('')}</div>`,monthGroups(daily),['calendar','months'])
+  }
+  if(vocab.length)add(L('词卡','Vocabulary'),L(`回看 ${fmt(vocab.length)} 张词卡`,`Revisit ${fmt(vocab.length)} flashcards`),`<p>${L('按词头的第一个字符分组，抽一张回忆当时学过的词。','Grouped by the first character. Draw one and see what you remember.')}</p><div class="flex" style="margin-top:20px">${btn('draw',L('抽一张','Draw one'))}</div>`,rank(groupMap(vocab,a=>Array.from(a.base)[0]?.toUpperCase()||'…')))
+  const sources=groupMap(rows.filter(a=>a.host),a=>a.host)
+  if(sources.size){
+    const g=rank(sources)
+    add(L('来源','Sources'),L(`资料来自 ${sources.size} 个域名`,`${sources.size} source domains`),`<p>${L('读取 source 和 url 属性，只保留域名。','Only domains from source and url properties are retained.')}</p>`+counts(g),g)
+  }
+  if(tags.size){
+    const g=rank(tags,8,false)
+    add(L('标签','Tags'),L(`出现了 ${fmt(tags.size)} 个标签`,`${fmt(tags.size)} distinct tags`),`<p>${L(`「${esc(g[0].name)}」出现在 ${Core.streak(g[0].rows).days} 个不同的日期。下图统计最常出现的标签，同一篇可以出现在多行。`,`“${esc(g[0].name)}” appeared on ${Core.streak(g[0].rows).days} different dates. Notes can carry multiple tags. Percentages use the displayed tag assignments.`)}</p>`+counts(g),g,['bars','grid'])
+  }
+  const tasks=sum(rows,x=>x.tasks),checked=sum(rows,x=>x.done)
+  if(tasks){
+    const g=rank(groupMap(rows.filter(a=>a.tasks),a=>a.tasks===a.done?L('全部打勾','All checked'):a.done?L('部分打勾','Partly checked'):L('还没打勾','Unchecked')))
+    add(L('任务','Tasks'),L(`${fmt(checked)} 个勾，${fmt(tasks)} 项任务`,`${fmt(checked)} of ${fmt(tasks)} tasks checked`),`<p>${L('图中每一点是一篇含任务的笔记。任务按所在笔记的日期归年。','Each dot is a note with tasks. The year follows the note date.')}</p>`+counts(g),g,['ring','grid'])
+  }
+  if(units){
+    const g=rank(groupMap(rows,x=>x.units<100?'0 – 99':x.units<500?'100 – 499':x.units<2000?'500 – 1,999':'2,000+'))
+    add(L('文本长度','Text length'),L(`约 ${fmt(units)} 个字词`,`About ${fmt(units)} text units`),`<p>${L('中文逐字、英文按单词估算。包含摘录和格式文字，不能据此推算原创量。','An estimate using individual Chinese characters and Latin words. Includes clippings and Markdown text.')}</p>`+counts(g),g,['ring','bars','grid'])
+  }
+  const edges=rows.flatMap(a=>a.out.map(id=>[a,all[id]]))
+  if(edges.length||rows.some(a=>incoming.get(a.id).length)){
+    const g=rank(groupMap(rows,a=>incoming.get(a.id).length?(a.out.length?L('有进有出','In and out'):L('只有入链','Inbound only')):a.out.length?L('只有出链','Outbound only'):L('未见连接','No detected links')))
+    const best=[...rows].filter(a=>incoming.get(a.id).length).sort((a,b)=>incoming.get(b.id).length-incoming.get(a.id).length)
+    add(L('内部链接','Internal links'),L(`${nLinks} 条年度连接`,`${nLinks} links within the year`),`<p>${L('年度链接的两端都属于这一年。图里展示这些笔记在整个库中的连接方向。','Annual links join two notes from this year. The chart shows how these notes connect across the folder.')}</p>`+counts(g)+`<div class="list">${best.slice(0,4).map(a=>entry(a,'← '+incoming.get(a.id).length)).join('')}</div>`,g,['ring','grid','cloud'])
+    const old=edges.filter(([a,b])=>b.d.slice(0,4)<year).sort((a,b)=>(Date.parse(b[0].d)-Date.parse(b[1].d))-(Date.parse(a[0].d)-Date.parse(a[1].d)))
+    if(old.length){
+      const [a,b]=old[0],age=(Date.parse(a.d)-Date.parse(b.d))/86400000
+      const g=rank(groupMap([...new Set(old.map(x=>x[1]))],a=>a.d.slice(0,4)))
+      add(L('旧笔记','Older notes'),L(`两篇笔记，相隔 ${fmt(age)} 天`,`Two notes, ${fmt(age)} days apart`),`<p>${L(`${a.d} 的笔记连向了 ${b.d} 的一篇。今年的记录共指向 ${sum(g,v=>v.rows.length)} 篇旧笔记。`,`A note dated ${a.d} links back to ${b.d}. This year’s notes point to ${sum(g,v=>v.rows.length)} older notes.`)}</p><div class="list">${entry(a,a.d)}${entry(b,b.d)}</div>`,g,['bars','grid'])
+    }
+  }
+  const assetList=Object.entries(vault.assets)
+  if(assetList.length){
+    const labels={images:L('图片','Images'),audio:L('音频','Audio'),video:L('视频','Video')}
+    const g=assetList.map(([k,x],i)=>group(labels[k]||k.toUpperCase(),Array.from({length:Math.min(x.n,8800)},()=>null),i))
+    const total=sum(assetList,([,x])=>x.n)
+    add(L('文件存量','Files'),L(`${fmt(total)} 个附件与其他文件`,`${fmt(total)} media and other files`),`<p>${L('这里统计整个文件夹当前的常见文件格式，仅使用数量和大小。','Current folder totals across years. Only names and file sizes are inspected.')}</p><div class="list">${assetList.map(([k,x],i)=>`<div class="row" style="--c:${g[i].col}"><span>${g[i].name}</span><b>${fmt(x.n)}　${(x.size/1e6).toFixed(2)} MB</b></div>`).join('')}</div>`,g,['grid','cloud'])
+    chapterList.at(-1).files=true
+  }
+  add(L('统计说明','Method'),L('日期从哪里来？','How notes were dated'),counts(byDate)+`<p class="hint">${L('优先取创建属性或 date，再找文件名日期，最后使用修改时间。连续天数仅表示有记录。链接按来源和目标去重，忽略自链，未解析的格式可能漏计。','Priority goes to creation properties or date, then a date in the filename, then modification time. Days indicate dated notes. Links are deduplicated per source and target. Self-links and unsupported formats are omitted.')}</p>
+    <p class="hint">${L('全库跳过','Whole folder exclusions')} · ${vault.ignored} ${L('路径','paths')} / ${vault.skip} ${L('受限或异常头部','protected or invalid headers')} / ${vault.errors} ${L('读取失败','read errors')}<br>${vault.metaOnly?L('已启用仅属性模式','Properties only'):L('仅统计属性的大文件','Large files counted by properties only')+' · '+vault.large}</p>`,byDate,['ring','bars'])
+  summary=[[num,L('笔记','Notes')],[dayCount,L('有记录的天数','Days')],[fmt(max),L('最长连续天数','Longest streak')],[fmt(tags.size),L('标签','Tags')],[nLinks,L('年度链接','Annual links')],[fmt(listMonths.filter(g=>g.rows.length).length),L('有记录的月份','Months')]]
+  add(L('年度卡片','Your card'),L('把这一年带走','Keep this year'),`<p>${L('卡片和无声短片只带年份与汇总数字。','The card and silent video include just the year and totals.')}</p>
+    <div class="flex" style="margin-top:24px">${btn('png',L('保存卡片 ↓','Save PNG ↓'),'primary')}${btn('movie',L('生成短片','Make video'))}</div><div class="hint" id="movieStatus" role="status"></div>
+    <details><summary>${L('保存可交互的私人副本','Save a private interactive copy')}</summary><p>${L('含整个所选库的标题、路径、标签和链接关系。请自行保留，勿公开分享。','Includes titles, paths, tags and link relationships across all years. Keep this file private.')}</p>${btn('private',L('保存私人 HTML','Save private HTML'))}</details>`,[],['poster'])
+  chapters=chapterList
+}
+
+// UI, import and exports. Keep user data in memory, outside of the clean downloadable page.
+const snapshotNode=$('#snapshot'),saved=JSON.parse(snapshotNode.textContent)
+snapshotNode.textContent='null'
+const pristine='<!doctype html>\n'+document.documentElement.outerHTML
+let lang=saved?.lang||(/^en\b/i.test(navigator.language)?'en':'zh')
+let year='',vault=null,rows=[],chapters=[],summary=[],incoming=new Map(),pinned=null,active=0,steps=[],strict=false,job=0,listing=null
+const logo=`<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill="#c7a9ff" d="M1 8l13 6v15L1 23zM31 8l-13 6v15l13-6z"/><path fill="#ffcc55" d="M16 0q.8 5 5.5 6Q17 7 16 12q-1-5-5.5-6Q15 5 16 0Z"/></svg>`
+const brand=()=>`<button id="home" aria-label="Vault Wrapped" class="brand">${logo}<span>Vault Wrapped</span></button>`
+const langButton=()=>`<button class="small" id="lang">${L('English','中文')}</button>`
+function setLang(){document.documentElement.lang=L('zh-CN','en');document.title='Vault Wrapped · '+L('你的笔记年报','Your year in notes')}
+function home(){
+  job++;stop();setLang();scrollTo(0,0)
+  vault=null;rows=[];steps=[];chapters=[];points=[];pinned=null;listing=null;incoming.clear();strict=false
+  $('#app').innerHTML=`<main class="start"><header>${brand()}<div class="actions">${langButton()}<button class="small" id="offline">${L('下载离线版 ↓','Offline HTML ↓')}</button><a class="small wide" href="https://github.com/Schemingboy/vault-wrapped" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></header>
+  <div class="intro"><div class="copy"><div class="eyebrow">OBSIDIAN &nbsp; / &nbsp; MARKDOWN</div>
+  <h1>${L('这一年，<br>你写下了什么？','Your year,<br>in notes.')}</h1>
+  <p class="lead">${L('选一个笔记文件夹，看这一年的每一天、每个主题，还有那些跨越时间的连接。','Turn a folder of Markdown notes into an interactive story of the days, ideas and connections that shaped your year.')}</p>
+  <div class="flex cta">${btn('choose',`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M3 10h18"/></svg>${L('选择笔记库','Choose folder')}`,'primary')}${btn('demo',L('体验示例 ↗','Try a demo ↗'),'ghost')}</div>
+  <div class="secure"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="#77e2b9" stroke-width="1.6"><rect x="3" y="7.5" width="12" height="9" rx="2"/><path d="M5.5 7.5V5a3.5 3.5 0 0 1 7 0v2.5"/></svg>${L('浏览器本地分析，笔记不会上传。','Analyzed in your browser. Your notes stay on this device.')}</div>
+  <div id="status" role="status"></div>
+  <details><summary>${L('读取范围与隐私设置','What gets read & privacy settings')}</summary>
+  <p>${L('只读 Markdown，统计附件类型和大小。自动跳过隐藏目录、Archive、模板、系统目录，跳过头部含 sensitive 或 scope 字段的笔记。担心隐私时，先排除相关文件夹，或下载离线版后断网使用。','Reads Markdown and counts attachment types and sizes. Skips hidden paths, Archive, templates, system folders and notes with sensitive or scope fields. Exclude private folders first, or download the app and disconnect.')}</p>
+  <label>${L('额外排除的目录名，用逗号隔开','Extra folder names to exclude, comma-separated')}<input id="exclude" type="text" placeholder="Private, Work"></label>
+  <label>${L('自定义分类，可留空','Optional folder mapping')}</label>
+  <div class="flex">${['day','word','clip'].map(k=>`<input type="text" id="map-${k}" style="flex:1;min-width:105px" aria-label="${styleTypes()[k]}" placeholder="${L(({day:'日记',word:'词卡',clip:'剪藏'})[k]+'目录',({day:'Diary',word:'Vocab',clip:'Clips'})[k]+' folder')}">`).join('')}</div>
+  <label><input type="checkbox" id="meta"> ${L('仅分析属性与文件名，跳过正文统计','Properties and filenames only, skip body analysis')}</label>
+  <p>${L('浏览器可能把选择文件夹称为“上传”。本页没有上传接口。移动端如无法选择目录，可改选多个文件。','Your browser may call folder access “Upload”. This page has no upload endpoint. On mobile, select individual files if folders are unavailable.')}</p>
+  <button class="link" id="individual">${L('改选多个 Markdown 文件','Select individual Markdown files')}</button></details>
+  <input id="folder" type="file" multiple webkitdirectory hidden><input id="files" type="file" accept=".md" multiple hidden></div>
+  <div class="hero"><canvas id="art" width="1440" height="1440" aria-label="Vault Wrapped"></canvas><button class="hint" id="replay">↻　${L('重播点阵动画','Replay animation')}</button></div></div>
+  <footer><span>${L('也可把文件夹拖到这里','Drop a folder anywhere on this page')}</span><span>${L('免注册 · 无追踪 · ','No account · No tracking · ')}<a target="_blank" rel="noopener noreferrer" href="https://github.com/Schemingboy/vault-wrapped">MIT · GitHub ↗</a></span></footer></main>`
+  $('#folder').onchange=e=>loadFiles(fileEntries(e.target.files,true))
+  $('#files').onchange=e=>loadFiles(fileEntries(e.target.files,false))
+  openArt(true)
+}
+function fileEntries(files,folder){
+  return Array.from(files,f=>({f,p:folder&&f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join('/'):f.name}))
+}
+async function walk(entry,prefix,out,ignore){
+  if(entry.isFile){
+    const f=await new Promise((res,rej)=>entry.file(res,rej));out.push({f,p:prefix+f.name});return
+  }
+  if(prefix&&Core.blocked(prefix.slice(0,-1),ignore))return
+  const reader=entry.createReader()
+  for(;;){
+    const batch=await new Promise((res,rej)=>reader.readEntries(res,rej))
+    if(!batch.length)break
+    for(const child of batch)await walk(child,prefix+(child.isDirectory?child.name+'/':''),out,ignore)
+  }
+}
+const ignoreList=()=>$('#exclude').value.split(/[,，]/).map(t=>t.trim().normalize('NFC').toLowerCase()).filter(Boolean)
+for(const evt of ['dragover','drop'])addEventListener(evt,async e=>{
+  e.preventDefault()
+  if(vault)return
+  if(evt==='dragover'){document.body.dataset.drop=L('松开以生成报告','Drop to generate');document.body.classList.add('dropping');return}
+  document.body.classList.remove('dropping')
+  const roots=Array.from(e.dataTransfer.items,x=>x.webkitGetAsEntry?.()).filter(Boolean)
+  if(!roots.length)return loadFiles(fileEntries(e.dataTransfer.files,false))
+  const ignore=ignoreList(),items=[],token=++job
+  $('#status').textContent=L('正在读取目录…','Reading directory…')
+  try{
+    for(const root of roots)await walk(root,root.isDirectory&&roots.length>1?root.name+'/':'',items,ignore)
+    if(token===job)loadFiles(items)
+  }catch{if(token===job)$('#status').textContent=L('无法读取拖入的目录，请使用选择按钮。','Cannot read this drop. Use the folder button.')}
+})
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropping')})
+async function loadFiles(files){
+  const token=++job,el=$('#status')
+  $('#folder').value='';$('#files').value=''
+  el.innerHTML=`<progress></progress><div class="line small"><span></span><button id="cancel">${L('取消','Cancel')}</button></div>`
+  try{
+    const data=await Core.read(files,{ignore:ignoreList(),mapping:['day','word','clip'].map(kind=>({kind,folder:$('#map-'+kind).value.trim().normalize('NFC').toLowerCase()})).filter(r=>r.folder),metaOnly:$('#meta').checked,cancelled:()=>token!==job},(n,max)=>{
+      el.querySelector('progress').max=max;el.querySelector('progress').value=n
+      el.querySelector('span').textContent=L('本地分析 ','Analyzing ')+n+' / '+max
+    })
+    if(token!==job)return
+    if(!data.notes.length){el.innerHTML=`<p class="notice">${L('未找到可统计的 .md 文件，请检查文件夹和排除范围。','No eligible .md files found. Check the folder and exclusions.')} ${data.skip+data.ignored} ${L('已跳过','skipped')} · ${data.errors} ${L('读取失败','errors')}</p>`;return}
+    begin(data)
+  }catch(e){if(token===job){el.textContent=L('分析中断，请换一个更小的目录或启用仅属性模式。','Could not analyze this folder. Try fewer files or properties only.');console.error(e.name)}}
+}
+function demo(){
+  const notes=[],yy=new Date().getFullYear()
+  const folders=L(['随笔','阅读','实验室','旅行','草稿'],['Ideas','Reading','Studio','Travel','Drafts'])
+  const subjects=L(['窗边的光','潮汐表','山径','夜班列车','银杏树下','屋顶的花园','一杯手冲','星图','城市的声音','厨房笔记'],['Window light','Tide tables','Mountain paths','Night train','Ginkgo trees','Rooftop garden','Slow coffee','Star atlas','City sounds','Kitchen notes'])
+  for(let y=yy-2;y<=yy;y++){
+    const days=new Date(y,1,29).getMonth()===1?366:365
+    for(let i=0;i<days;i++){
+      const d=Core.iso(new Date(y,0,i+1)),r=i+days*(y-yy+2)
+      const count=Math.floor(rnd(r,12)*(y-yy+3)*3)
+      for(let k=0;k<count;k++){
+        const n=notes.length,j=Math.floor(rnd(n,2)*10)
+        const p=!k&&rnd(i,7)>.3?'Journal/'+d+'.md':k===2?'Words/word-'+n+'.md':folders[Math.floor(rnd(n,8)**2*5)]+'/'+subjects[j]+' '+n+'.md'
+        const txt='---\ncreated: '+d+'\ntags: ['+['music','reading','design','plants','photography','science'][j%6]+']\n'+(k===3?'source: https://example.org\n':'')+'---\n'+'quiet river '.repeat(10+Math.floor(rnd(r,1)*350))+(k===1?'\n- [x] walk\n- [ ] tea':'')
+        const a=Core.analyze(p,txt,0);a.id=n;delete a.refs
+        if(n>2&&rnd(n,9)>.18)a.out=[n-1,Math.floor(rnd(n,4)*(n-1))]
+        notes.push(a)
+      }
+    }
+  }
+  begin({notes,demo:true,assets:{images:{n:386,size:350000000},pdf:{n:63,size:58800000},audio:{n:19,size:19500000}},ignored:0,errors:0,skip:0,large:0})
+}
+function begin(data,y){
+  job++;stop();vault=data;pinned=null;listing=null;active=0;points=[]
+  const years=[...new Set(data.notes.map(a=>a.d.slice(0,4)))].sort().reverse()
+  year=y||years.find(t=>t<=String(new Date().getFullYear()))||years[0]
+  setLang();buildStory()
+  $('#app').innerHTML=`<main class="report"><header>${brand()}<div class="actions">
+    <button id="restart" class="small">${L('换库','New')}</button>${langButton()}
+    <select id="year" aria-label="${L('切换年份','Year')}">${years.map(t=>`<option ${year===t?'selected':''}>${t}</option>`).join('')}</select>
+    <button id="chapter" aria-expanded="false"></button>${btn('share',L('导出','Save'),'small')}</div>
+    <nav id="toc" hidden>${chapters.map((s,i)=>`<button data-jump="${i}"><span class="dim num">${pad(i+1)}</span>${esc(s.label)}</button>`).join('')}</nav></header>
+    <div class="layout"><div class="story">${chapters.map((s,i)=>`<section class="step" id="step${i}"><div><div class="eyebrow">${pad(i+1)} / ${esc(s.label)}</div><h2>${esc(s.title)}</h2>${s.html}<div class="result" hidden></div></div><button class="link next" data-jump="${(i+1)%chapters.length}">${i===chapters.length-1?L('↑ 回到开头','↑ Back to top'):'↓　'+esc(chapters[i+1].label)}</button></section>`).join('')}</div>
+    <figure id="stage"><div class="bar"><b class="clip" id="chartName"></b><div id="tabs"></div></div><div id="plot"><canvas id="art" aria-label="${L('交互点阵图','Interactive chart')}"></canvas><div id="marks"></div></div><div class="read"><div class="pin" hidden></div><div id="peek" class="hint clip"></div></div></figure></div></main>`
+  steps=$$('.step')
+  $('#year').onchange=e=>switchYear(e.target.value)
+  $('#search').oninput=search
+  $('#art').onpointermove=e=>{if(!busy&&e.pointerType!=='touch'){hover=hit(e);paint(points);readout()}}
+  $('#art').onpointerleave=()=>{hover=null;if(!busy)paint(points);readout()}
+  $('#art').onclick=e=>{
+    if(busy)return
+    const p=hit(e);if(p?.rows?.length)list(active,p.rows,p.label)
+    else if(p?.item)select(active,p.item)
+  }
+  scrollTo(0,0);activate(0,true)
+}
+function hit(e){
+  const b=$('#art').getBoundingClientRect(),x=(e.clientX-b.left)*800/b.width,y=(e.clientY-b.top)*800/b.height
+  let best=null,d=Infinity
+  for(const p of points){
+    const r=Math.hypot(x-p.x,y-p.y)
+    if(r<d&&r<Math.max(p.w*.78,9)){d=r;best=p}
+  }
+  return best
+}
+function readout(){
+  const s=chapters[active],pin=$('.pin')
+  pin.hidden=!pinned||s.files||s.modes[0]==='poster'
+  if(!pin.hidden){
+    const pos=points.find(p=>p.item===pinned||p.rows?.includes(pinned))
+    pin.innerHTML=`■ <b class="clip">${esc(pinned.base)}</b><span class="clip">${pos?esc(pos.label||pinned.d):L('未在图中','Not shown')}</span><button id="unpin" aria-label="${L('取消跟随','Unpin')}">×</button>`
+  }
+  const n=sum(s.groups,g=>g.rows.length)||rows.length
+  $('#peek').textContent=hover?.rows?hover.label+' · '+hover.rows.length:hover?.item?hover.item.d+' · '+hover.item.base:
+    s.files?L('全库文件 · 按类型着色','All files · by type'):s.modes[0]==='poster'?L('仅含汇总数字','Totals only'):
+    n>8800?L('图中抽样展示，数字为完整统计','Dots sampled · counts include all records'):
+    !active&&n<860?L('彩色方点对应笔记，灰点填充轮廓','Colored dots are notes · gray dots fill the outline'):
+    (s.mode||s.modes[0])==='calendar'?L('一个格子是一天','One square per day'):L('点击方点跟随笔记','Choose a dot to follow a note')
+}
+function switchYear(y){strict=false;begin(vault,y)}
+function menu(open){
+  $('#toc').hidden=!open;$('#chapter').setAttribute('aria-expanded',open)
+  if(open)$('#toc').scrollTop=Math.max(0,$('#toc').children[active].offsetTop-100)
+}
+function activate(i,instant=false){
+  active=i
+  $('#chapter').textContent=pad(i+1)+' / '+pad(chapters.length)+' ⌄'
+  $('header').style.setProperty('--done',(i+1)/chapters.length*100+'%')
+  Array.from($('#toc').children).forEach((b,j)=>b.classList.toggle('here',i===j))
+  renderPlot(instant)
+}
+function jump(i,key=false){
+  menu(false);if(!steps[i])return
+  steps[i].scrollIntoView({block:'start',behavior:key||reduced.matches||Math.abs(active-i)>2?'instant':'smooth'})
+  if(key||reduced.matches||Math.abs(active-i)>2)activate(i,key)
+}
+function topSpace(){return (innerWidth<=780?$('#stage'):$('header')).getBoundingClientRect().bottom}
+let scrollId=0
+addEventListener('scroll',()=>{
+  if(!vault||scrollId)return
+  scrollId=requestAnimationFrame(()=>{
+    scrollId=0;if(!vault)return
+    const h=topSpace(),y=h+(innerHeight-h)*.45
+    let i=0;steps.forEach((s,j)=>{if(s.getBoundingClientRect().top<=y)i=j})
+    if(Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-2)i=steps.length-1
+    if(i!==active)activate(i)
+  })
+},{passive:true})
+let resizeTimer
+addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(vault)renderPlot(true)},110)})
+function result(i,content,reveal=true){
+  const el=steps[i].querySelector('.result');el.hidden=!content;el.innerHTML=content
+  if(!content||!reveal)return
+  const r=el.getBoundingClientRect(),top=topSpace()+16
+  if(r.top<top||r.bottom>innerHeight-12)scrollBy({top:Math.min(r.top-top,r.bottom-innerHeight+30),behavior:reduced.matches?'instant':'smooth'})
+}
+function list(i,data,name,page=0,reveal=true){
+  listing={i,data,name,page}
+  const n=6,start=n*page
+  result(i,`<div class="line"><b>${esc(name)} · ${fmt(data.length)}</b><button data-close>×</button></div>
+    ${data.slice(start,start+n).map(a=>entry(a)).join('')||L('没有匹配的笔记。','No matches.')}
+    ${data.length>n?`<div class="line">${page?'<button data-page="-1">←</button>':'<span></span>'}${page+1} / ${Math.ceil(data.length/n)}${start+n<data.length?'<button data-page="1">→</button>':'<span></span>'}</div>`:''}`,reveal)
+}
+function relatives(a){return [...new Set([...a.out.map(i=>vault.notes[i]),...incoming.get(a.id)])]}
+function select(i,a){
+  if(!a)return
+  pinned=a;readout();if(!busy)paint(points)
+  const rel=relatives(a)
+  result(i,`<div class="line">${a.d}<button data-close>×</button></div><h3>${esc(a.base)}</h3>
+    <div class="hint">${esc(a.p)}</div><div class="hint">${L('入链','In')} ${incoming.get(a.id).length} · ${L('出链','Out')} ${a.out.length}　${esc(a.tags.slice(0,3).map(t=>'#'+t).join(' '))}</div>
+    ${rel.slice(0,3).map(x=>entry(x,x.d)).join('')}
+    <div class="line">${listing?.i===i?`<button class="link" data-page="0">← ${L('列表','List')}</button>`:'<span></span>'}${rel.length>3?`<button class="link" data-rel="${a.id}">${L('全部关联','All links')} · ${rel.length} →</button>`:''}</div>`)
+}
+function matches(){
+  const q=$('#search').value.trim().toLowerCase().replace(/^#/,'')
+  return rows.filter(a=>a.p.toLowerCase().includes(q)||a.d.includes(q)||a.tags.some(t=>t.includes(q)))
+}
+function search(){if(!$('#search').value)result(0,'');else list(0,matches(),L('匹配结果','Matches'),0,false)}
+function pick(i,rs){
+  if(!rs.length)return list(i,rs,L('匹配结果','Matches'))
+  const pool=rs.length===1?rs:rs.filter(a=>a!==pinned);select(i,pool[Math.floor(Math.random()*pool.length)])
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(vault&&!e.target.closest('header'))menu(false)
+  if(!b)return
+  const id=b.id,d=b.dataset,i=b.closest('.step')?steps.indexOf(b.closest('.step')):active,s=chapters[i]
+  if(id==='home'||id==='restart')home()
+  else if(id==='lang'){lang=lang==='zh'?'en':'zh';if(vault){const j=active;begin(vault,year);if(j)jump(j,true)}else home()}
+  else if(id==='choose')$('#folder').click()
+  else if(id==='individual')$('#files').click()
+  else if(id==='demo')demo()
+  else if(id==='cancel'){job++;$('#status').replaceChildren()}
+  else if(id==='offline')save(new Blob([pristine],{type:'text/html;charset=utf-8'}),'Vault-Wrapped.html')
+  else if(id==='replay')openArt(!vault,true)
+  else if(id==='chapter')menu($('#toc').hidden)
+  else if(id==='share')jump(chapters.length-1,true)
+  else if(id==='strict'){strict=!strict;begin(vault,year)}
+  else if(id==='unpin'){pinned=null;readout();paint(points)}
+  else if(id==='random')pick(0,matches())
+  else if(id==='draw')pick(i,rows.filter(a=>a.kind==='word'))
+  else if(id==='png')poster().toBlob(blob=>save(blob,'Vault-Wrapped-'+year+'.png'))
+  else if(id==='movie')record(b)
+  else if(id==='private'){
+    const data=JSON.stringify({vault,year,lang,strict}).replaceAll('<','\\u003c')
+    const html=pristine.replace(/(<script id="snapshot" type="application\/json">)null/,(_,head)=>head+data)
+    save(new Blob([html],{type:'text/html;charset=utf-8'}),'Vault-Wrapped-'+year+'.private.html')
+  }
+  else if('mode'in d){s.mode=d.mode;renderPlot(e.detail===0)}
+  else if('jump'in d)jump(+d.jump,e.detail===0)
+  else if('group'in d){
+    const g=s.groups[+d.group]
+    if(s.years&&/^\d{4}$/.test(g.name))switchYear(g.name)
+    else if(!s.files)list(i,g.rows,g.name)
+  }
+  else if('date'in d)list(i,rows.filter(a=>a.d===d.date),d.date)
+  else if('close'in d)result(i,'')
+  else if('id'in d)select(i,vault.notes[+d.id])
+  else if('page'in d&&listing?.i===i)list(i,listing.data,listing.name,listing.page+Number(d.page))
+  else if('rel'in d)list(i,relatives(vault.notes[+d.rel]),L('关联','Connected'))
+})
+document.addEventListener('keydown',e=>{
+  if(!vault||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select'))return
+  if(e.key==='Escape'){if(!$('#toc').hidden)menu(false);else result(active,'')}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(active+(e.key==='ArrowRight'?1:-1),true)}
+})
+
+
+function save(blob,name){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+// The rendering closure only receives totals and a year, never filenames or tags.
+function cardRenderer(c,y,totals){
+  const ctx=c.getContext('2d'),art=cover([],y,true),title=L('笔记年度回顾','A YEAR IN NOTES')
+  const write=(value,x,b,size,col,align='left',weight=500)=>{
+    ctx.fillStyle=col;ctx.textAlign=align;ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.fillText(value,x,b,align==='right'?320:210)
+  }
+  return t=>{
+    ctx.setTransform(c.width/720,0,0,c.height/960,0,0)
+    ctx.fillStyle='#050506';ctx.fillRect(0,0,720,960)
+    write('Vault Wrapped',46,71,27,'#f5f4fa','left',710)
+    write(title,674,69,17,colors[8],'right')
+    ctx.fillStyle='#39393d';ctx.fillRect(46,99,628,1)
+    ctx.save();ctx.translate(360,438-57*smooth(t));const s=.78-.09*smooth(t);ctx.scale(s,s);ctx.translate(-400,-400)
+    pixels(ctx,scatter(art,t));ctx.restore()
+    ctx.save();ctx.globalAlpha=smooth((t-.78)/.22)
+    totals.forEach(([value,label],i)=>{
+      const x=47+(i%3)*218,b=712+Math.floor(i/3)*112
+      write(value,x,b,43,colors[[0,2,5,4,6,1][i]],'left',640);write(label,x,b+35,20,'#ccc')
+    })
+    ctx.restore()
+    ctx.fillStyle='#39393d';ctx.fillRect(46,885,628,1)
+    write(y,46,927,18,'#bbb');write('VAULT WRAPPED',674,927,15,'#aaa','right')
+  }
+}
+function poster(){
+  const c=surface(1440,1920);cardRenderer(c,year,summary)(1);return c
+}
+async function record(button){
+  const status=$('#movieStatus'),y=year,c=surface(900,1200)
+  let stream
+  button.disabled=true
+  try{
+    const mime=['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))
+    if(!mime)throw Error('Recorder unavailable')
+    const render=cardRenderer(c,y,summary)
+    stream=c.captureStream(30)
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5400000}),parts=[]
+    const complete=new Promise((resolve,reject)=>{
+      rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+      rec.onstop=resolve;rec.onerror=reject
+    })
+    render(0);rec.start()
+    const start=performance.now()
+    await new Promise(resolve=>{
+      function tick(now){
+        const elapsed=now-start
+        render(clamp((elapsed-1400)/3800))
+        status.textContent=L('正在生成，请保持页面可见 ','Keep this tab visible ')+Math.min(100,Math.floor(elapsed/80))+'%'
+        if(elapsed<8000)requestAnimationFrame(tick);else resolve()
+      }
+      requestAnimationFrame(tick)
+    })
+    rec.stop();await complete
+    if(!parts.length)throw Error('Empty recording')
+    const blob=new Blob(parts,{type:mime})
+    save(blob,'Vault-Wrapped-'+y+(mime.includes('mp4')?'.mp4':'.webm'))
+    status.textContent=L('短片已生成','Video ready')
+  }catch{status.textContent=L('当前浏览器无法录制短片，请用新版桌面 Chrome 或导出 PNG。','Recording unavailable. Try a recent desktop Chrome or export a PNG.')}
+  finally{stream?.getTracks().forEach(t=>t.stop());button.disabled=false}
+}
+if(saved){strict=saved.strict;begin(saved.vault,saved.year)}else home()</script></body></html>

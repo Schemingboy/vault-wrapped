@@ -1,0 +1,11 @@
+.local/
+CLAUDE.local.md
+node_modules/
+.env*
+*.log
+.DS_Store
+Thumbs.db
+*.private.html
+work/
+docs/tasks/
+docs/superpowers/
