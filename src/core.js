@@ -122,5 +122,6 @@ const Core = (() => {
     }
     return {days:days.length,max,start,end}
   }
-  return {analyze,resolve,streak,read,date,iso,blocked,header}
+  const languageFor=locale=>/^zh(?:-|$)/i.test(locale)?'zh':'en'
+  return {analyze,resolve,streak,read,date,iso,blocked,header,languageFor}
 })()

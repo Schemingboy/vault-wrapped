@@ -43,3 +43,21 @@ test('Distributable page has no snapshot, remote scripts, or network calls',()=>
   assert.match(page,/connect-src 'none'/)
   assert.doesNotMatch(page,/<script[^>]+src=|fetch\(|XMLHttpRequest|sendBeacon\(|localStorage|indexedDB/i)
 })
+
+test('Chinese locales use Chinese and all other locales default to English',()=>{
+  for(const locale of ['zh','zh-CN','zh-Hant-TW','zh-HK'])assert.equal(core.languageFor(locale),'zh')
+  for(const locale of ['en','ja-JP','de-DE','fr-FR','',undefined])assert.equal(core.languageFor(locale),'en')
+})
+test('Link previews can read the large card without running JavaScript',()=>{
+  const head=load('docs/index.html').split('</head>')[0]
+  const tags=new Map(Array.from(head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g),m=>[m[1],m[2]]))
+  assert.equal(tags.get('twitter:card'),'summary_large_image')
+  for(const key of ['title','description','image','image:alt']){
+    assert.ok(tags.get('og:'+key))
+    assert.equal(tags.get('og:'+key),tags.get('twitter:'+key))
+  }
+  assert.equal(tags.get('og:image'),'https://schemingboy.github.io/vault-wrapped/social-card.png')
+  const png=readFileSync(new URL('../docs/social-card.png',import.meta.url))
+  assert.equal(png.subarray(1,4).toString(),'PNG')
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630])
+})

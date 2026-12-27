@@ -2,7 +2,7 @@
 const snapshotNode=$('#snapshot'),saved=JSON.parse(snapshotNode.textContent)
 snapshotNode.textContent='null'
 const pristine='<!doctype html>\n'+document.documentElement.outerHTML
-let lang=saved?.lang||(/^en\b/i.test(navigator.language)?'en':'zh')
+let lang=saved?.lang||Core.languageFor(navigator.language)
 let year='',vault=null,rows=[],chapters=[],summary=[],incoming=new Map(),pinned=null,active=0,steps=[],strict=false,job=0,listing=null
 const logo=`<svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fill="#c7a9ff" d="M1 8l13 6v15L1 23zM31 8l-13 6v15l13-6z"/><path fill="#ffcc55" d="M16 0q.8 5 5.5 6Q17 7 16 12q-1-5-5.5-6Q15 5 16 0Z"/></svg>`
 const brand=()=>`<button id="home" aria-label="Vault Wrapped" class="brand">${logo}<span>Vault Wrapped</span></button>`
